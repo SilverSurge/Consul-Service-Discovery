@@ -1,0 +1,88 @@
+services:
+  consul-server:
+    image: consul:1.15.0
+    container_name: consul-server
+    command: "agent -server -bootstrap -ui -client=0.0.0.0 -log-level=debug"
+    ports:
+      - "8500:8500" # HTTP API
+      - "8301:8301" # Gossip protocol
+    environment:
+      CONSUL_BIND_INTERFACE: eth0
+    networks:
+      - app-network
+
+  go-app-1:
+    build: ./go_app
+    container_name: go-app-1
+    hostname: go-app-1
+    environment:
+      - HOSTNAME=go-app-1
+    depends_on:
+      - consul-server
+    networks:
+      - app-network
+
+  go-app-2:
+    build: ./go_app
+    container_name: go-app-2
+    hostname: go-app-2
+    environment:
+      - HOSTNAME=go-app-2
+    depends_on:
+      - consul-server
+    networks:
+      - app-network
+
+  go-app-3:
+    build: ./go_app
+    container_name: go-app-3
+    hostname: go-app-3
+    environment:
+      - HOSTNAME=go-app-3
+    depends_on:
+      - consul-server
+    networks:
+      - app-network
+
+  python-app-1:
+    build: ./py_app
+    container_name: python-app-1
+    hostname: python-app-1
+    environment:
+      - HOSTNAME=python-app-1
+      - SERVICE_NAME=python-fastapi
+      - SERVICE_PORT=8000
+    depends_on:
+      - consul-server
+    networks:
+      - app-network
+
+  python-app-2:
+    build: ./py_app
+    container_name: python-app-2
+    hostname: python-app-2
+    environment:
+      - HOSTNAME=python-app-2
+      - SERVICE_NAME=python-fastapi
+      - SERVICE_PORT=8000
+    depends_on:
+      - consul-server
+    networks:
+      - app-network
+
+  python-app-3:
+    build: ./py_app
+    container_name: python-app-3
+    hostname: python-app-3
+    environment:
+      - HOSTNAME=python-app-3
+      - SERVICE_NAME=python-fastapi
+      - SERVICE_PORT=8000
+    depends_on:
+      - consul-server
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
